@@ -14,7 +14,7 @@ from .models import VulnIntel
 log = logging.getLogger("jvt.enrich")
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 EPSS_API = "https://api.first.org/data/v1/epss"
-UA = {"User-Agent": "JenaVulnTrac/1.0 (+https://github.com/jenavulntrac)"}
+UA = {"User-Agent": "JenaVulnTrac/1.0"}
 
 
 def sync_kev(db: Session) -> int:

@@ -72,7 +72,8 @@ def attach_demo_ai(db: Session) -> int:
         return 0
     n = 0
     for f in db.scalars(select(Finding).where(Finding.org_id == org.id)):
-        key = next((k for k in notes if k == f.rule_id or k in f.vuln_ids or f.rule_id.endswith(k)), None)
+        ids = {f.rule_id, f.rule_id.rsplit(".", 1)[-1], *f.vuln_ids, *(f.evidence or {}).get("also_matched", [])}
+        key = next((k for k in notes if k in ids), None)
         if key:
             f.ai = notes[key]
             n += 1

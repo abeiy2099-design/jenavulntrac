@@ -51,6 +51,9 @@ def merge(items: list[NormalizedFinding], project_id: str, target_key: str) -> d
             a.cvss_vector, a.cvss_score = f.cvss_vector, f.cvss_score
         a.cvss_score = a.cvss_score or f.cvss_score
         a.fixed_version = a.fixed_version or f.fixed_version
+        # keep a descriptive title over a bare "CVE-x in pkg" placeholder
+        if a.title.startswith(a.rule_id) and not f.title.startswith(f.rule_id):
+            a.title = f.title
         if len(f.description) > len(a.description):
             a.description = f.description
         a.remediation = a.remediation or f.remediation
@@ -140,7 +143,7 @@ def ingest(db: Session, scan: Scan, items: list[NormalizedFinding], target_key: 
             db.add(row)
             db.flush()
             stats["new"] += 1
-            if prio in ("P0", "P1") and not ignore:
+            if prio in ("P0", "P1") and not ignore and len(stats["new_urgent"]) < 20:
                 stats["new_urgent"].append({"id": str(row.id), "title": row.title, "priority": prio})
         else:
             for k, v in fields.items():

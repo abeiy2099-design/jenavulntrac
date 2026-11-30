@@ -10,3 +10,4 @@ __pycache__/
 build/
 kie/
 .claude/settings.local.json
+.playwright-mcp/

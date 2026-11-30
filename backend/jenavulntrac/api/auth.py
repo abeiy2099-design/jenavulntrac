@@ -125,7 +125,7 @@ def _use_email_token(db: Session, raw: str, kind: str) -> User:
 def me_payload(db: Session, p: Principal) -> dict:
     u = p.user
     if not u:
-        return {"user": None}
+        return {"user": None, "mfa_required": False, "csrf": None, "orgs": []}
     rows = db.execute(select(Org, Membership.role).join(Membership, Membership.org_id == Org.id)
                       .where(Membership.user_id == u.id).order_by(Org.created_at)).all()
     return {

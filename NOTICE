@@ -1,0 +1,6 @@
+JenaVulnTrac
+Copyright 2026 JENA Tech and Sport Consulting LLC
+
+This product bundles or runs third-party software under their own licenses:
+- Trivy (Apache-2.0), OSV-Scanner (Apache-2.0), Gitleaks (MIT), Opengrep (LGPL-2.1), OWASP ZAP (Apache-2.0)
+- Opengrep community rules (LGPL-2.1 with the Commons Clause). See rules/LICENSES.md.

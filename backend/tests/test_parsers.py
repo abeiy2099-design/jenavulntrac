@@ -112,3 +112,17 @@ def test_import_rejects_garbage():
         parse_import("cyclonedx", b'{"hello": 1}')
     with pytest.raises(ImportErrorBadFile):
         parse_import("nope", b"{}")
+
+
+def test_zap_alerts_and_path_template():
+    from jenavulntrac.risk.fingerprint import fingerprint
+    from jenavulntrac.scanners.zap import parse_zap
+    alerts = [{"pluginId": "10038", "name": "Content Security Policy (CSP) Header Not Set", "risk": "Medium",
+               "confidence": "High", "url": "https://app.example.com/orders/12345", "method": "GET", "param": "",
+               "cweid": "693", "description": "d", "solution": "Set a CSP header.", "reference": "https://owasp.org/x"},
+              {"pluginId": "10038", "name": "Content Security Policy (CSP) Header Not Set", "risk": "Medium",
+               "url": "https://app.example.com/orders/67890", "method": "GET", "param": "", "cweid": "693"}]
+    a, b = parse_zap(alerts)
+    assert a.type == "dast" and a.severity == "medium" and a.cwe == ["CWE-693"]
+    assert a.location["path_template"] == "/orders/{id}"
+    assert fingerprint("p", "t", a) == fingerprint("p", "t", b), "same issue on two ids is one finding"

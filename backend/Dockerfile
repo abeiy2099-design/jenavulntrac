@@ -29,11 +29,11 @@ RUN set -eux; mkdir -p /out/bin; \
     chmod 0755 /out/bin/*
 COPY rules /out/rules
 RUN set -eux; if [ "$BUNDLE_COMMUNITY_RULES" = "true" ]; then \
-      git init -q og && cd og && git fetch -q --depth 1 https://github.com/opengrep/opengrep-rules "${OPENGREP_RULES_SHA}" \
-      && git checkout -q FETCH_HEAD && mkdir -p /out/rules/opengrep-rules && cp LICENSE /out/rules/opengrep-rules/ \
+      git init -q /dl/og && git -C /dl/og fetch -q --depth 1 https://github.com/opengrep/opengrep-rules "${OPENGREP_RULES_SHA}" \
+      && git -C /dl/og checkout -q FETCH_HEAD && mkdir -p /out/rules/opengrep-rules && cp /dl/og/LICENSE /out/rules/opengrep-rules/ \
       && for lang in python javascript typescript go java php ruby csharp; do \
-           find "$lang" -path '*security*' -name '*.yaml' ! -name '*.test.yaml' ! -name '*.fixed.*' \
-             -exec cp --parents {} /out/rules/opengrep-rules/ \; ; \
+           (cd /dl/og && find "$lang" -path '*security*' -name '*.yaml' ! -name '*.test.yaml' ! -name '*.fixed.*' \
+             -exec cp --parents {} /out/rules/opengrep-rules/ \;) ; \
          done; \
     fi; find /out/rules -name '*.yaml' | wc -l
 

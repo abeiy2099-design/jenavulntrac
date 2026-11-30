@@ -192,7 +192,7 @@ git -c core.hooksPath=/dev/null -c protocol.allow=never -c protocol.https.allow=
   its environment. Exit code, stderr tail, version and duration go into `scans.scanner_runs`.
 - Gitleaks runs with `--redact=100`. The worker reads the raw match only to compute
   `sha256(secret)` and `secret[:4]`, then discards it (FR-22).
-- **Rules:** `rules/` bundles **opengrep/opengrep-rules** (LGPL-2.1, fork of semgrep-rules from 2024-12-13) for
+- **Rules:** `rules/` bundles **opengrep/opengrep-rules** (LGPL-2.1 **with the Commons Clause**, fork of semgrep-rules from 2024-12-13; security rules only) for
   the main languages (JS/TS, Python, Go, Java, PHP, Ruby, C#), plus our own rules (Apache-2.0). Semgrep registry
   rules are never downloaded or bundled (D6). `rules/LICENSES.md` records the license of each pack.
 
@@ -513,7 +513,29 @@ All are added to `deploy/.env.example`, and the hosted ones to `C:\JenaTechs\MAS
 | 002 | Postgres as queue (`SKIP LOCKED` + `LISTEN/NOTIFY`) | Redis + Celery/RQ (extra service, more RAM) |
 | 003 | Subprocess engines inside a hardened worker | Docker-in-Docker / docker.sock per scan (root-equivalent access to the host) |
 | 004 | Fingerprint = issue identity, location stored separately | Hash including line numbers (duplicates on every edit) |
-| 005 | Opengrep + opengrep-rules (LGPL-2.1) + own rules | Semgrep registry rules (license forbids service use) |
+| 005 | Opengrep + opengrep-rules (LGPL-2.1 + Commons Clause, see rules/LICENSES.md) + own rules | Semgrep registry rules (license forbids service use) |
 | 006 | Server-side sessions in Postgres | JWT in localStorage (XSS-exposed, hard to revoke) |
 | 007 | SSE for scan progress | WebSockets (more proxy config, not needed for one-way updates) |
 | 008 | BYOK AI, structured output only, no write tools | Hosted key on demo (cost), agentic auto-fix (risk) |
+
+## 16. As built (v1.0, 2026-11-30)
+
+What changed from this design while building, and why.
+
+| Area | Design said | Built | Why |
+|---|---|---|---|
+| Database access | SQLAlchemy async | SQLAlchemy 2 sync + psycopg 3; FastAPI runs sync handlers in its thread pool | Less code, same throughput at this scale |
+| Scan progress | Server-sent events | Polling every 2–3 s while a scan runs | No proxy configuration, one-way updates only |
+| Rule license | LGPL-2.1 | The opengrep-rules LICENSE is LGPL-2.1 **plus the Commons Clause** | Found when reading the actual file; documented in `rules/LICENSES.md`, build arg `BUNDLE_COMMUNITY_RULES=false` removes them |
+| SAST dedup | Fingerprint by rule id | Fingerprint by primary CWE + file + code line; other rules recorded in `evidence.also_matched` | Up to five rules flagged the same SQL injection line |
+| Low/info severity | Table only | Low severity capped at P3 and info at P4 unless in KEV | Stops "missing header"-type findings becoming P1 |
+| Web container | Caddy on 80/443 as root | Caddy as uid 10001 on 8080/8443; host maps 80/443 | Our own IaC scan (DS-0002) flagged root |
+| Worker `/tmp` | noexec tmpfs | `exec` allowed on `/tmp` | The Opengrep binary unpacks and runs a helper there |
+| Trivy temp files | tmpfs | `TMPDIR` on the Trivy cache volume | The vulnerability DB (~1 GB unpacked) didn't fit in tmpfs |
+| AI | `claude-sonnet-5-5` default | `claude-opus-5-5` default, Sonnet/Haiku selectable; structured JSON output via `output_config.format`; server-side refusal fallback | Current API guidance; forced tool choice is rejected by current models |
+| Demo AI | Pre-generated | `seed_ai.json` notes for six demo findings, labeled "Pre-generated for the demo" | No live key on the public demo |
+| Pagination | Cursor | Offset + limit (max 500) | Simpler; result sets are small per project |
+
+Measured on the bundled sample app: 253 raw engine results → 130 findings (49% fewer). On
+`snyk-labs/nodejs-goof`: 573 raw → 257 findings → 114 upgrade groups (80% noise removed), 566 SBOM components,
+about 60 s end to end, most of it Opengrep loading ~800 rules.

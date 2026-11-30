@@ -1,0 +1,87 @@
+{
+  "CVE-2021-23337": {
+    "explain": {
+      "summary": "lodash before 4.17.21 builds a function from strings passed to _.template(). An attacker who controls the 'variable' option, or template text that reaches it, can inject JavaScript that runs on the server.",
+      "impact": "If any request data flows into _.template, this is remote code execution with the privileges of the Node.js process: reading secrets, changing data, or pivoting further into the network.",
+      "exploitability": "Only exploitable if the app passes untrusted input into _.template or its options. The sample app imports lodash for _.merge, so check whether templates are used before treating this as critical. Upgrading is cheap either way."
+    },
+    "fix": {
+      "approach": "Upgrade lodash to 4.17.21 or later. It fixes this and the other lodash issues listed in the Fix plan tab.",
+      "diff": "-    \"lodash\": \"4.17.15\",\n+    \"lodash\": \"4.17.21\",",
+      "verify": "Run npm install, commit the updated package-lock.json, and rescan. The lodash findings should move to Fixed."
+    },
+    "triage": {
+      "verdict": "likely_real",
+      "confidence": "medium",
+      "reasoning": "The vulnerable version is present in the lockfile and two independent tools report it. Whether the template code path is reachable isn't visible from the evidence, so the risk is real but may be lower than the CVSS score suggests."
+    }
+  },
+  "CVE-2021-3711": {
+    "explain": {
+      "summary": "OpenSSL 1.1.1 before 1.1.1l can overflow a buffer when decrypting SM2-encrypted data. The image ships OpenSSL 1.1.1k.",
+      "impact": "An attacker who can get the application to decrypt crafted SM2 data could crash the process or possibly run code.",
+      "exploitability": "Requires a code path that decrypts SM2 data, which nginx doesn't do by default. The high EPSS score reflects how widely the flaw is known, not that this image is reachable."
+    },
+    "fix": {
+      "approach": "Rebuild on a current nginx alpine base image. A newer base brings patched OpenSSL, curl and libxml2 together.",
+      "diff": "-FROM nginx:1.21.0-alpine\n+FROM nginx:1.27-alpine",
+      "verify": "Rebuild the image, push it, and rescan the new tag. The OpenSSL, curl and libxml2 findings should drop off."
+    },
+    "triage": {
+      "verdict": "needs_review",
+      "confidence": "medium",
+      "reasoning": "The package version is vulnerable, but exploitation depends on SM2 decryption being used, which a stock nginx doesn't do. Upgrade the base image rather than investigate each library."
+    }
+  },
+  "generic-api-key": {
+    "explain": {
+      "summary": "A value that looks like an API key is hardcoded in config.js. Anyone who can read the repository or its history can copy it.",
+      "impact": "Whoever holds the key can call the service it belongs to as your application: reading data, making payments or running up costs, depending on the key's permissions.",
+      "exploitability": "No skill needed once the code is public or leaked. Automated scanners on GitHub find exposed keys within minutes."
+    },
+    "fix": {
+      "approach": "Revoke the key at the provider and issue a new one. Load it from an environment variable or a secret manager instead of the source file.",
+      "diff": "-  paymentsApiKey: \"api_key = '…'\",\n+  paymentsApiKey: process.env.PAYMENTS_API_KEY,",
+      "verify": "Confirm the old key is rejected by the provider, then rescan. Removing the line alone isn't enough; the old value stays in git history until rotated."
+    },
+    "triage": {
+      "verdict": "likely_real",
+      "confidence": "high",
+      "reasoning": "The pattern and entropy match a real credential. In this sample app the key is fake on purpose, but in a real repository this should always be treated as compromised."
+    }
+  },
+  "jvt-python-sql-string-format": {
+    "explain": {
+      "summary": "app.py builds a SQL query by inserting the 'name' request parameter into the string with %. The database receives whatever the user typed as part of the SQL.",
+      "impact": "An attacker can read every table, including password hashes, or change data. With some databases this extends to running commands.",
+      "exploitability": "Trivial: a request like /user?name=' OR '1'='1 returns all users. No login is required on this route."
+    },
+    "fix": {
+      "approach": "Use a parameterized query so the driver sends the value separately from the SQL.",
+      "diff": "-    rows = conn.execute(\"SELECT * FROM users WHERE name = '%s'\" % name).fetchall()\n+    rows = conn.execute(\"SELECT * FROM users WHERE name = ?\", (name,)).fetchall()",
+      "verify": "Request /user?name=' OR '1'='1 and confirm it returns nothing, then rescan. Five rules flagged this line, and all of them should clear."
+    },
+    "triage": {
+      "verdict": "likely_real",
+      "confidence": "high",
+      "reasoning": "Request input flows directly into the query string with no validation, and several independent rules agree."
+    }
+  },
+  "jvt-python-subprocess-shell-true": {
+    "explain": {
+      "summary": "The /backup route appends the 'dir' request parameter to a shell command and runs it with shell=True.",
+      "impact": "An attacker can run any command on the server, for example /backup?dir=x;cat /etc/passwd, with the app's privileges.",
+      "exploitability": "Trivial over the network with no authentication on this route."
+    },
+    "fix": {
+      "approach": "Pass arguments as a list without a shell, and only accept directory names from an allowlist.",
+      "diff": "-    subprocess.call(\"tar czf /tmp/backup.tgz \" + target, shell=True)\n+    if target not in ALLOWED_DIRS:\n+        abort(400)\n+    subprocess.run([\"tar\", \"czf\", \"/tmp/backup.tgz\", \"--\", target], check=True)",
+      "verify": "Request /backup?dir=x;id and confirm it's rejected, then rescan."
+    },
+    "triage": {
+      "verdict": "likely_real",
+      "confidence": "high",
+      "reasoning": "User input reaches a shell command unchanged. This is a textbook command injection."
+    }
+  }
+}

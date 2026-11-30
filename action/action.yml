@@ -1,0 +1,38 @@
+name: JenaVulnTrac scan
+description: Scan the checked-out code with OSV-Scanner, Trivy, Gitleaks and Opengrep, upload results to JenaVulnTrac, and fail on policy.
+branding: { icon: shield, color: orange }
+inputs:
+  url:
+    description: JenaVulnTrac base URL, e.g. https://vulntrac.jenatechs.us
+    required: true
+  token:
+    description: API token (Settings -> API tokens). Store it as a secret.
+    required: true
+  project:
+    description: Project id to upload results to
+    required: true
+  fail-on:
+    description: "Comma list: p0, p1, p2, p3, p4, secret"
+    default: p0,p1,secret
+  types:
+    description: Scan types
+    default: sca,secret,sast,iac
+  image:
+    description: Scanner image. Pin by digest for the strongest guarantee.
+    default: ghcr.io/abeiy2099-design/jenavulntrac:1.0.0
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        JVT_URL: ${{ inputs.url }}
+        JVT_TOKEN: ${{ inputs.token }}
+        JVT_PROJECT: ${{ inputs.project }}
+        JVT_FAIL_ON: ${{ inputs.fail-on }}
+        JVT_TYPES: ${{ inputs.types }}
+        JVT_IMAGE: ${{ inputs.image }}
+      # inputs pass through env vars, never interpolated into the script (prevents expression injection)
+      run: |
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -e JVT_URL -e JVT_TOKEN -e TRIVY_CACHE_DIR=/tmp/trivy "$JVT_IMAGE" \
+          sh -c 'mkdir -p /tmp/scan && cp -r /src/. /tmp/scan/ && jvt scan /tmp/scan --project "$0" --types "$1" --fail-on "$2" --label github-actions' \
+          "$JVT_PROJECT" "$JVT_TYPES" "$JVT_FAIL_ON"
