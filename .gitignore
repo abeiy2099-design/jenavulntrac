@@ -1,0 +1,12 @@
+.env
+deploy/.env
+node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+kie/
+.claude/settings.local.json

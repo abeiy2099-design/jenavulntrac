@@ -1,0 +1,32 @@
+# JenaVulnTrac rules - Apache-2.0
+rules:
+  - id: jvt-js-eval-request-input
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Request data reaches eval(). An attacker can run arbitrary code on the server.
+    metadata: {cwe: ["CWE-95: Eval Injection"], confidence: HIGH, category: security}
+    pattern-either:
+      - pattern: eval($REQ.query.$X)
+      - pattern: eval($REQ.body.$X)
+      - pattern: eval($REQ.params.$X)
+  - id: jvt-js-child-process-concat
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A shell command is built from a variable. Use execFile/spawn with an argument array instead of exec.
+    metadata: {cwe: ["CWE-78: OS Command Injection"], confidence: MEDIUM, category: security}
+    pattern-either:
+      - pattern: exec("..." + $X, ...)
+      - pattern: exec(`...${$X}...`, ...)
+      - pattern: $CP.exec("..." + $X, ...)
+  - id: jvt-js-hardcoded-jwt-secret
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: JWT signed with a hardcoded secret. Load the key from configuration or a secret manager.
+    metadata: {cwe: ["CWE-798: Use of Hard-coded Credentials"], confidence: MEDIUM, category: security}
+    patterns:
+      - pattern-either:
+          - pattern: $JWT.sign($P, "...", ...)
+          - pattern: |
+              const $K = "...";
+              ...
+              $JWT.sign($P, $K, ...);

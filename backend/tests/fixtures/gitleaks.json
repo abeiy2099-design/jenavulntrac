@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 3,
+  "EndLine": 3,
+  "StartColumn": 21,
+  "EndColumn": 64,
+  "Match": "api_key = 'q8Zr4TfX2mWv9LpK7sYh3NcB6dJe1GuA'",
+  "Secret": "q8Zr4TfX2mWv9LpK7sYh3NcB6dJe1GuA",
+  "File": "/opt/jvt/examples/vulnerable-app/config.js",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 5,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "/opt/jvt/examples/vulnerable-app/config.js:generic-api-key:3"
+ },
+ {
+  "RuleID": "jwt",
+  "Description": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
+  "StartLine": 4,
+  "EndLine": 4,
+  "StartColumn": 19,
+  "EndColumn": 137,
+  "Match": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZW1vLXVzZXIiLCJyb2xlIjoiYWRtaW4ifQ.c2FtcGxlLXNpZ25hdHVyZS1ub3QtcmVhbA\"",
+  "Secret": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZW1vLXVzZXIiLCJyb2xlIjoiYWRtaW4ifQ.c2FtcGxlLXNpZ25hdHVyZS1ub3QtcmVhbA",
+  "File": "/opt/jvt/examples/vulnerable-app/config.js",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 5.2984653,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "/opt/jvt/examples/vulnerable-app/config.js:jwt:4"
+ }
+]

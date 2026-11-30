@@ -1,0 +1,35 @@
+# JenaVulnTrac rules - Apache-2.0
+rules:
+  - id: jvt-python-flask-debug-enabled
+    languages: [python]
+    severity: WARNING
+    message: Flask debug mode is on. The Werkzeug debugger allows remote code execution if reachable.
+    metadata: {cwe: ["CWE-489: Active Debug Code"], confidence: HIGH, category: security}
+    pattern: $APP.run(..., debug=True, ...)
+  - id: jvt-python-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess with shell=True and a non-constant command can lead to command injection. Pass a list of arguments and shell=False.
+    metadata: {cwe: ["CWE-78: OS Command Injection"], confidence: MEDIUM, category: security}
+    patterns:
+      - pattern: subprocess.$FN($CMD, ..., shell=True, ...)
+      - pattern-not: subprocess.$FN("...", ..., shell=True, ...)
+  - id: jvt-python-sql-string-format
+    languages: [python]
+    severity: ERROR
+    message: SQL built with string formatting or concatenation. Use parameterized queries (cursor.execute(sql, params)).
+    metadata: {cwe: ["CWE-89: SQL Injection"], confidence: MEDIUM, category: security}
+    pattern-either:
+      - pattern: $DB.execute("..." % $X, ...)
+      - pattern: $DB.execute("..." + $X, ...)
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute("...".format(...), ...)
+  - id: jvt-python-yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load with an unsafe Loader can construct arbitrary Python objects. Use yaml.safe_load.
+    metadata: {cwe: ["CWE-502: Deserialization of Untrusted Data"], confidence: HIGH, category: security}
+    pattern-either:
+      - pattern: yaml.load($X, Loader=yaml.Loader)
+      - pattern: yaml.load($X, Loader=yaml.UnsafeLoader)
+      - pattern: yaml.unsafe_load(...)
