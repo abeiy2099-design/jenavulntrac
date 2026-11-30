@@ -6,7 +6,7 @@ x-app: &app
   build:
     context: ..
     dockerfile: backend/Dockerfile
-  image: jenavulntrac-app:local
+  image: jenavulntrac-app:${JVT_TAG:-local}
   env_file: .env
   environment:
     DATABASE_URL: postgresql+psycopg://jvt:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/jvt
@@ -67,7 +67,7 @@ services:
     build:
       context: ..
       dockerfile: web/Dockerfile
-    image: jenavulntrac-web:local
+    image: jenavulntrac-web:${JVT_TAG:-local}
     environment:
       JVT_SITE_ADDRESS: ${JVT_SITE_ADDRESS:-:8080}
     ports:
