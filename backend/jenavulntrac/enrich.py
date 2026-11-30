@@ -12,15 +12,28 @@ from sqlalchemy.orm import Session
 from .models import VulnIntel
 
 log = logging.getLogger("jvt.enrich")
-KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+# CISA's site blocks some hosting ranges (403 from Hetzner); cisagov/kev-data is CISA's own GitHub mirror
+KEV_URLS = (
+    "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json",
+)
 EPSS_API = "https://api.first.org/data/v1/epss"
 UA = {"User-Agent": "JenaVulnTrac/1.0"}
 
 
 def sync_kev(db: Session) -> int:
-    r = httpx.get(KEV_URL, headers=UA, timeout=60, follow_redirects=True)
-    r.raise_for_status()
-    vulns = r.json().get("vulnerabilities", [])
+    vulns, last_err = None, None
+    for url in KEV_URLS:
+        try:
+            r = httpx.get(url, headers=UA, timeout=60, follow_redirects=True)
+            r.raise_for_status()
+            vulns = r.json().get("vulnerabilities", [])
+            break
+        except (httpx.HTTPError, ValueError) as e:
+            last_err = e
+            log.info("KEV source %s failed: %s", url, e)
+    if vulns is None:
+        raise RuntimeError(f"all KEV sources failed: {last_err}")
     ids = set()
     for v in vulns:
         cve = v.get("cveID", "").strip().upper()

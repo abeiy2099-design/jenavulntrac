@@ -171,3 +171,22 @@ def test_zip_bomb_rejected(tmp_path):
 def test_redact():
     out = redact('password = "hunter22222"\nkey=AKIAABCDEFGHIJKLMNOP')
     assert "hunter22222" not in out and "AKIAABCDEFGHIJKLMNOP" not in out
+
+
+def test_kev_falls_back_to_mirror(monkeypatch, db):
+    import httpx
+
+    from jenavulntrac import enrich
+    from jenavulntrac.models import VulnIntel
+    calls = []
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        req = httpx.Request("GET", url)
+        if "cisa.gov" in url:
+            return httpx.Response(403, request=req)
+        return httpx.Response(200, request=req, json={"vulnerabilities": [
+            {"cveID": "CVE-2099-0001", "knownRansomwareCampaignUse": "Known", "dateAdded": "2099-01-01"}]})
+    monkeypatch.setattr(enrich.httpx, "get", fake_get)
+    assert enrich.sync_kev(db) == 1
+    assert len(calls) == 2 and db.get(VulnIntel, "CVE-2099-0001").kev_ransomware
