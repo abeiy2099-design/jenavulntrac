@@ -1,0 +1,11 @@
+# The sample app and test fixtures contain fake credentials on purpose (they test the secret scanner).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "intentional fake secrets used by tests and the demo"
+paths = [
+  '''examples/vulnerable-app/''',
+  '''backend/tests/fixtures/''',
+  '''backend/tests/test_units\.py''',
+]

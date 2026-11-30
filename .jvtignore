@@ -1,0 +1,2 @@
+path:examples/**  # intentionally vulnerable sample app
+path:backend/tests/**  # test fixtures with fake secrets
