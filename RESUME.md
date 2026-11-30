@@ -8,9 +8,10 @@ Last updated: 2026-11-30
   real end-to-end scan, self-scan). Tag `v1.0.0` triggers the signed GHCR release (`release.yml`).
 - **Server 1:** running in `/opt/jenavulntrac` (compose project `jenavulntrac`, web on 127.0.0.1:3200, nginx site
   `jenavulntrac`). Demo org seeded with real scans + pre-written AI notes. Admin login in `/root/jenavulntrac-admin.txt`.
-- **Waiting on:** DNS A record `vulntrac` → `46.224.182.143` at IONOS. Then `certbot --nginx -d vulntrac.jenatechs.us --redirect`.
-- **Website link:** branch `feature/vulntrac-nav-link` in `abeiy2099-design/jenatechai` adds "VulnTrac" to the jenatechs.us
-  menu. Merge it after HTTPS works (merging deploys the site).
+- **Live:** https://vulntrac.jenatechs.us (Let's Encrypt, auto-renew). DNS A record at IONOS. jenatechs.us menu has a
+  "VulnTrac" link and `jenatechs.us/vulntrac` redirects here (jenatechai main a2d5dc5, deployed by Vercel).
+- Production smoke test passed 2026-11-30: HTTPS sign-up with `__Host-` cookie, real repo scan (573 -> 257 findings),
+  SSRF guard (422 on 169.254.169.254), account deletion.
 
 ## Not done yet / ideas
 
