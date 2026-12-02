@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, FolderPlus } from "lucide-react";
+import { ArrowRight, BookOpen, FolderPlus, X } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, type Priority, type Scan } from "../api";
 import { useSession } from "../auth";
@@ -30,6 +31,8 @@ export default function Dashboard() {
   const nav = useNavigate();
   const reduce = useReducedMotion();
   const q = isDemo ? "?org=demo" : "";
+  const [tip, setTip] = useState(() => { try { return !localStorage.getItem("jvt.guide.hidden"); } catch { return true; } });
+  const hideTip = () => { setTip(false); try { localStorage.setItem("jvt.guide.hidden", "1"); } catch { /* per-page only */ } };
   const { data, isLoading, error } = useQuery({ queryKey: ["dashboard", org?.id], queryFn: () => api<Dash>(`/orgs/${org!.id}/dashboard`),
     enabled: !!org, refetchInterval: 30_000 });
   if (error) return <ErrorNote error={error} />;
@@ -41,9 +44,19 @@ export default function Dashboard() {
         <h1 className="text-2xl font-semibold tracking-tight">Start with one project</h1>
         <p className="mt-2 text-muted">A project is an app or service you own. Point it at a public Git repo, upload a zip, add a
           container image, or a website you've verified. The first scan usually takes one to three minutes.</p>
-        {canWrite ? (
-          <Link to="/app/projects?new=1"><Button variant="primary" className="mt-6"><FolderPlus className="h-4 w-4" aria-hidden />Create a project</Button></Link>
-        ) : <Empty title="No projects yet" />}
+        <ol className="mt-6 space-y-2 text-sm">
+          {["Create a project for one app.", "Add its code: a public repo URL, or a .zip of private code.",
+            "Wait 1 to 3 minutes for the scan.", "Fix the P0 and P1 findings first, and mark false alarms with a reason.",
+            "Scan again. Anything you fixed closes by itself."].map((s, i) => (
+            <li key={s} className="flex gap-3"><span className="code flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs text-accent-ink">{i + 1}</span>{s}</li>
+          ))}
+        </ol>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {canWrite ? (
+            <Link to="/app/projects?new=1"><Button variant="primary"><FolderPlus className="h-4 w-4" aria-hidden />Create a project</Button></Link>
+          ) : <Empty title="No projects yet" />}
+          <Link to="/app/guide"><Button><BookOpen className="h-4 w-4" aria-hidden />Read the full guide</Button></Link>
+        </div>
         <p className="mt-8 text-sm text-muted">Want to see results first? <Link to="/app?org=demo">Open the public demo</Link>.</p>
       </div>
     );
@@ -61,6 +74,16 @@ export default function Dashboard() {
         </div>
         <Link to={`/app/findings${q}`}><Button>All findings <ArrowRight className="h-4 w-4" aria-hidden /></Button></Link>
       </div>
+
+      {tip && (
+        <div className="flex items-start gap-3 rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
+          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" aria-hidden />
+          <p className="flex-1">Not sure what to do next? Work through the open findings from the top: fix P0 and P1 first, mark false alarms with a reason,
+            then scan again. <Link to={`/app/guide${q}`} className="font-medium">See the step-by-step guide →</Link></p>
+          <button onClick={hideTip} aria-label="Hide this tip" className="-m-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted hover:text-ink">
+            <X className="h-4 w-4" aria-hidden /></button>
+        </div>
+      )}
 
       <motion.div {...fade(0)} className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Open findings" value={data.open_total} hint={`${data.projects} project${data.projects === 1 ? "" : "s"}`} />

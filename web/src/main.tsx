@@ -18,6 +18,7 @@ const FindingPage = lazy(() => import("./pages/FindingPage"));
 const ScanPage = lazy(() => import("./pages/ScanPage"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Legal = lazy(() => import("./pages/Legal"));
+const Guide = lazy(() => import("./pages/Guide"));
 
 const qc = new QueryClient({
   defaultOptions: {
@@ -57,6 +58,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="findings/:id" element={<FindingPage />} />
                 <Route path="scans/:id" element={<ScanPage />} />
                 <Route path="settings" element={<Settings />} />
+                <Route path="guide" element={<Guide />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { FolderGit2, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Settings, ShieldCheck, Sun, X } from "lucide-react";
+import { BookOpen, FolderGit2, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Settings, ShieldCheck, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
@@ -60,6 +60,7 @@ const NAV = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/app/projects", label: "Projects", icon: FolderGit2 },
   { to: "/app/findings", label: "Findings", icon: ListChecks },
+  { to: "/app/guide", label: "How to use", icon: BookOpen },
   { to: "/app/settings", label: "Settings", icon: Settings, auth: true },
 ];
 

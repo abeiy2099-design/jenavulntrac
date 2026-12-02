@@ -59,7 +59,9 @@ export default function ScanPage() {
               <div><dt className="text-xs text-muted">Noise removed</dt><dd className="code text-lg">{Math.round((st.noise_reduction ?? 0) * 100)}%</dd></div>
               <div><dt className="text-xs text-muted">Components</dt><dd className="code text-lg">{st.components ?? "—"}</dd></div>
             </dl>
-            <Link to={`/app/projects/${s.project_id}${q}`} className="mt-4 inline-block text-sm">See the findings →</Link>
+            <p className="mt-4 text-sm text-muted">Next: open the <Link to={`/app/projects/${s.project_id}?tab=fixes${isDemo ? "&org=demo" : ""}`}>Fix plan</Link> for
+              package upgrades, then work through the <Link to={`/app/projects/${s.project_id}${q}`}>findings</Link> from P0 down.{" "}
+              <Link to={`/app/guide${q}`}>Guide</Link></p>
           </Card>
           <Card title="Open by priority"><PriorityBars data={st.by_priority ?? {}} /></Card>
           <Card title="By type">

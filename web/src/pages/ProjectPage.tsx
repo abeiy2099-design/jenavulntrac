@@ -209,7 +209,8 @@ function Setup({ project }: { project: Project }) {
       {canWrite && (
         <div className="grid gap-5 lg:grid-cols-2">
           <Card title="Upload source code">
-            <p className="mb-3 text-sm text-muted">A .zip of your project (up to 200 MB). For private code you don't want to connect.</p>
+            <p className="mb-3 text-sm text-muted">A .zip of your project (up to 200 MB). For private code you don't want to connect.
+              Leave out <span className="code">node_modules</span>, build folders and <span className="code">.env</span> files. <Link to="/app/guide#zip">How to zip it</Link></p>
             <input ref={fileRef} type="file" accept=".zip" className="hidden" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
             <Button onClick={() => fileRef.current?.click()} busy={upload.isPending}><Upload className="h-4 w-4" aria-hidden />Choose zip and scan</Button>
             <div className="mt-2"><ErrorNote error={upload.error} /></div>
