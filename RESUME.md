@@ -1,6 +1,6 @@
 # JenaVulnTrac: where things stand
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## State
 
@@ -12,6 +12,9 @@ Last updated: 2026-11-30
   "VulnTrac" link and `jenatechs.us/vulntrac` redirects here (jenatechai main a2d5dc5, deployed by Vercel).
 - Production smoke test passed 2026-11-30: HTTPS sign-up with `__Host-` cookie, real repo scan (573 -> 257 findings),
   SSRF guard (422 on 169.254.169.254), account deletion.
+
+- 2026-12-01: in-app "How to use" guide (/app/guide) + dashboard steps/tip, zip hint, scan next-steps (84cd97b).
+  Server 1 now runs JVT_TAG=1.0.1 (web image rebuilt; app:1.0.1 is a re-tag of 1.0.0). Rollback: JVT_TAG=1.0.0 in deploy/.env.
 
 ## Not done yet / ideas
 
