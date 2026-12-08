@@ -91,6 +91,8 @@ services:
       -config api.key=${ZAP_API_KEY:-change-me}
       -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
       -config spider.maxDuration=5 -config connection.timeoutInSecs=20
+    environment:
+      ZAP_PORT: "8090"   # the image's built-in healthcheck probes this port
     networks: [zapnet]
     mem_limit: 1g
     restart: unless-stopped
