@@ -1,6 +1,6 @@
 # JenaVulnTrac: where things stand
 
-Last updated: 2026-12-01
+Last updated: 2026-12-08
 
 ## State
 
@@ -15,6 +15,11 @@ Last updated: 2026-12-01
 
 - 2026-12-01: in-app "How to use" guide (/app/guide) + dashboard steps/tip, zip hint, scan next-steps (84cd97b).
   Server 1 now runs JVT_TAG=1.0.1 (web image rebuilt; app:1.0.1 is a re-tag of 1.0.0). Rollback: JVT_TAG=1.0.0 in deploy/.env.
+- 2026-12-08: website scanning (ZAP, passive) ON in production. Server 1 runs JVT_TAG=1.0.2 with `--profile dast`
+  (always use `docker compose --profile dast up -d` there, or ZAP stops). ZAP bridge is `jvt-zap`; systemd unit
+  `jvt-zap-firewall` (deploy/zap-firewall.sh) drops its traffic to private/Tailscale/metadata ranges and the host.
+  ZAP uses ~400 MB. Turn off: blank ZAP_API_URL/ZAP_API_KEY in deploy/.env, `docker compose stop zap`, `up -d`.
+  Rollback app: JVT_TAG=1.0.1.
 
 ## Not done yet / ideas
 
