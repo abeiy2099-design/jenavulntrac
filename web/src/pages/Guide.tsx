@@ -52,8 +52,18 @@ export default function Guide() {
             <li><b className="text-ink">Public Git repo:</b> click <b>Add source</b> and paste the HTTPS URL (GitHub, GitLab or Bitbucket).</li>
             <li><b className="text-ink">Private code:</b> use <b>Upload source code</b> with a .zip of the project. See <a href="#zip">how to zip it safely</a> below.</li>
             <li><b className="text-ink">Container image:</b> click <b>Add source</b>, choose Container, and enter a name like <span className="code">nginx:1.27</span>.</li>
-            <li><b className="text-ink">Live website:</b> first prove you own the domain in <b>Settings → Domains</b>, then add it as a Website source. The scan is passive: it looks, it doesn't attack.</li>
+            <li><b className="text-ink">Live website:</b> no source code needed. First prove you own the domain (below), then add it as a Website source. The scan is passive: it looks, it doesn't attack.</li>
           </ul>
+          <div id="website" className="scroll-mt-40 rounded-md border border-line bg-bg p-3 text-sm">
+            <p className="font-medium">Scanning a live website</p>
+            <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
+              <li>In <b className="text-ink">Settings → Domains</b>, type the domain (for example <span className="code">app.example.com</span>) and press Add.</li>
+              <li>It shows a TXT record named <span className="code">_jenavulntrac.app.example.com</span> with a value. Add that record where your DNS lives (IONOS, Cloudflare, GoDaddy).</li>
+              <li>Wait a few minutes, press <b className="text-ink">Verify</b>, then add the site to a project as a Website source.</li>
+            </ol>
+            <p className="mt-2 text-muted">It finds what any visitor could see: missing security headers, unsafe cookies, exposed files and pages that leak errors.
+              It only checks pages you can reach without logging in.</p>
+          </div>
           <p className="text-muted">We never run your code. Uploaded and cloned code is deleted once the scan finishes.</p>
         </Step>
 

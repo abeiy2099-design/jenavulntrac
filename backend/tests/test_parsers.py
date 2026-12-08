@@ -121,7 +121,8 @@ def test_zap_alerts_and_path_template():
                "confidence": "High", "url": "https://app.example.com/orders/12345", "method": "GET", "param": "",
                "cweid": "693", "description": "d", "solution": "Set a CSP header.", "reference": "https://owasp.org/x"},
               {"pluginId": "10038", "name": "Content Security Policy (CSP) Header Not Set", "risk": "Medium",
-               "url": "https://app.example.com/orders/67890", "method": "GET", "param": "", "cweid": "693"}]
+               "url": "https://app.example.com/orders/67890", "method": "GET", "param": "", "cweid": "693"},
+              {"pluginId": "10116", "name": "ZAP is Out of Date", "risk": "Low", "url": "https://app.example.com/"}]
     a, b = parse_zap(alerts)
     assert a.type == "dast" and a.severity == "medium" and a.cwe == ["CWE-693"]
     assert a.location["path_template"] == "/orders/{id}"

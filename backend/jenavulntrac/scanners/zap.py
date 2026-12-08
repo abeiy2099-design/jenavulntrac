@@ -24,6 +24,8 @@ def path_template(url: str) -> str:
 def parse_zap(alerts: list[dict]) -> list[NormalizedFinding]:
     out: list[NormalizedFinding] = []
     for a in alerts or []:
+        if str(a.get("pluginId")) == "10116":  # "ZAP is Out of Date" describes the scanner, not the site
+            continue
         cwe = a.get("cweid")
         refs = [r for r in (a.get("reference") or "").split("\n") if r.strip().startswith("http")]
         out.append(NormalizedFinding(

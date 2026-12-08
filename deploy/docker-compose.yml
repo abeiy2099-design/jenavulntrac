@@ -100,7 +100,9 @@ networks:
     internal: true   # db has no internet access
   egress: {}
   edge: {}
-  zapnet: {}         # ZAP can reach the internet and the worker, never the database
+  zapnet:            # ZAP can reach the internet and the worker, never the database
+    driver_opts:
+      com.docker.network.bridge.name: jvt-zap   # fixed name so deploy/zap-firewall.sh can match it
 
 volumes:
   pgdata: {}
